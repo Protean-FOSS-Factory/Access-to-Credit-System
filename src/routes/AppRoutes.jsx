@@ -8,7 +8,7 @@ import LeadDetails from '../features/leads/pages/LeadDetails.jsx';
 import ScheduleVisit from '../features/leads/pages/ScheduleVisit.jsx';
 import LoanApplicationDashboard from '../features/loans/pages/LoanApplicationDashboard.jsx';
 import NewLoanApplication from '../features/loans/pages/NewLoanApplication.jsx';
-import NewLoanApplicationDashboard from '../features/loans/pages/NewLoanApplicationDashboard.jsx';
+import CreateNewCreditRequest from '../features/loans/pages/CreateNewCreditRequest.jsx';
 import UpdateLoanStatus from '../features/loans/pages/UpdateLoanStatus.jsx';
 
 function AppRoutes() {
@@ -22,8 +22,8 @@ function AppRoutes() {
         <Route path="leads/:id" element={<LeadDetails />} />
         <Route path="leads/:id/schedule" element={<ScheduleVisit />} />
         <Route path="loans/loan-application-dashboard" element={<LoanApplicationDashboard />} />
-        <Route path="loans/new-loan-application-creation" element={<NewLoanApplicationDashboard />} />
-        <Route path="loans/create-new-credit-request" element={<NewLoanApplication />} />
+        <Route path="loans/new-loan-application-creation" element={<NewLoanApplication />} />
+        <Route path="loans/create-new-credit-request" element={<CreateNewCreditRequest />} />
         <Route path="loans/update-loan-application-status" element={<UpdateLoanStatus />} />
       </Route>
       <Route path="*" element={<Navigate to="/leads-dashboard" replace />} />
