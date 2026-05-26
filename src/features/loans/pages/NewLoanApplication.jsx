@@ -312,23 +312,23 @@ function FormSectionCard({ title, children }) {
 
 function StepProgressBar({ currentStep }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white px-4 py-4 shadow-sm sm:px-6 overflow-x-auto">
+    <div className="rounded-2xl border border-gray-200 bg-white px-6 py-6 shadow-sm sm:px-10 overflow-x-auto">
       <div className="flex items-start gap-0 min-w-[720px] md:min-w-0">
         {STEPS.map(step => {
           const isDone = step.number < currentStep;
           const isActive = step.number === currentStep;
           return (
-            <div key={step.number} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+            <div key={step.number} className="flex min-w-0 flex-1 flex-col items-center gap-3">
               <div className="flex w-full items-center">
-                <div className={`h-0.5 flex-1 transition-colors ${step.number === 1 ? 'opacity-0' : isDone || isActive ? 'bg-[#4a7c59]' : 'bg-gray-200'}`} />
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold border-2 transition-all ${isActive ? 'border-[#4B5563] bg-[#4B5563] text-white' : isDone ? 'border-[#16A34A] bg-[#16A34A] text-white' : 'border-gray-300 bg-white text-gray-500'}`}>
-                  {isDone ? <Check size={13} strokeWidth={2.5} /> : step.number}
+                <div className={`h-1 flex-1 transition-colors ${step.number === 1 ? 'opacity-0' : isDone || isActive ? 'bg-[#4a7c59]' : 'bg-gray-200'}`} />
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-bold border-[3px] transition-all ${isActive ? 'border-[#4B5563] bg-[#4B5563] text-white' : isDone ? 'border-[#16A34A] bg-[#16A34A] text-white' : 'border-gray-300 bg-white text-gray-500'}`}>
+                  {isDone ? <Check size={22} strokeWidth={2.5} /> : step.number}
                 </span>
-                <div className={`h-0.5 flex-1 transition-colors ${step.number === STEPS.length ? 'opacity-0' : isDone ? 'bg-[#4a7c59]' : 'bg-gray-200'}`} />
+                <div className={`h-1 flex-1 transition-colors ${step.number === STEPS.length ? 'opacity-0' : isDone ? 'bg-[#4a7c59]' : 'bg-gray-200'}`} />
               </div>
               <div className="text-center">
-                <p className="text-[14px] font-bold text-gray-500">Step {step.number}</p>
-                <p className={`text-[12px] leading-tight ${isActive ? 'font-semibold text-gray-800' : 'text-gray-400'}`}>{step.label}</p>
+                <p className="text-[16px] font-bold text-gray-500">Step {step.number}</p>
+                <p className={`text-[14px] leading-snug ${isActive ? 'font-semibold text-gray-800' : 'text-gray-400'}`}>{step.label}</p>
               </div>
             </div>
           );
@@ -646,9 +646,11 @@ function Step3({ form, setField, errors }) {
   const [verifying,   setVerifying]   = useState(false);
   const [countdown,   setCountdown]   = useState(0);
   const timerRef = useRef(null);
-  const [consentFileProgress, setConsentFileProgress] = useState(null);
-  const [consentUploadedAt, setConsentUploadedAt]     = useState(null);
-  const [viewingConsent, setViewingConsent]           = useState(false);
+  const [consentFileProgress, setConsentFileProgress]         = useState(null);
+  const [consentUploadedAt, setConsentUploadedAt]             = useState(null);
+  const [viewingConsent, setViewingConsent]                   = useState(false);
+  const [consentAttachUploadedAt, setConsentAttachUploadedAt] = useState(null);
+  const [viewingConsentAttach, setViewingConsentAttach]       = useState(false);
 
   function startCountdown(s = 102) {
     setCountdown(s);
@@ -769,30 +771,27 @@ function Step3({ form, setField, errors }) {
                   </>
                 )}
                 {consentFile && !isConsentUploading && (
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-                      <FileText size={13} className="shrink-0 text-gray-400" />
-                      <span className="flex-1 truncate text-xs font-medium text-gray-700">{consentFile.name}</span>
-                      <span className="text-[11px] text-gray-400">{formatFileSize(consentFile.size)}</span>
+                  <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2.5">
+                    <FileText size={15} className="shrink-0 text-gray-400" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-gray-800">{consentFile.name}</p>
+                      <div className="mt-0.5 flex items-center gap-1">
+                        <Clock size={11} className="shrink-0 text-gray-400" />
+                        <span className="text-[11px] text-gray-500">{formatUploadTime(consentUploadedAt)}</span>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         onClick={() => setViewingConsent(true)}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#16A34A]/40 bg-[#4a7c59]/5 px-3 py-2 text-xs font-semibold text-[#16A34A] hover:bg-[#10883c]/10 transition-colors">
+                        className="flex items-center gap-1.5 rounded-lg border border-[#4a7c59]/40 bg-[#4a7c59]/5 px-3 py-1.5 text-xs font-semibold text-[#4a7c59] hover:bg-[#4a7c59]/10 transition-colors">
                         <Eye size={12} /> View
                       </button>
                       <button
                         onClick={() => { setField('consentFormFile')(null); setConsentUploadedAt(null); }}
-                        className="flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-xs text-red-500 hover:bg-red-100 transition-colors">
+                        className="flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-500 hover:bg-red-100 transition-colors">
                         <X size={13} />
                       </button>
                     </div>
-                    {consentUploadedAt && (
-                      <div className="flex items-center gap-1.5 px-1">
-                        <Clock size={11} className="shrink-0 text-gray-400" />
-                        <span className="text-[11px] text-gray-500">Uploaded {formatUploadTime(consentUploadedAt)}</span>
-                      </div>
-                    )}
                   </div>
                 )}
                 {!consentFile && !isConsentUploading && (
@@ -931,18 +930,56 @@ function Step3({ form, setField, errors }) {
           <TextAreaField id="consentPurposeDetailed" label="Purpose of Loan (Detailed)" placeholder="Describe exactly how the funds will be used..." value={form.consentPurposeDetailed} onChange={setField('consentPurposeDetailed')} rows={4} />
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">Upload content form (Attachment) <span className="text-red-500">*</span></label>
-            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 py-8 cursor-pointer hover:border-[#4a7c59]/40 hover:bg-green-50/20 transition-colors"
-              onClick={() => consentAttachRef.current?.click()}>
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-200">
-                <Upload size={20} className="text-gray-500" />
-              </div>
-              <p className="text-xs text-gray-500">content form</p>
-              <button type="button" className="rounded-lg border border-gray-300 bg-white px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-                Browse Files
-              </button>
+            {viewingConsentAttach && form.consentAttachment && (
+              <ViewFileModal
+                entry={{ file: form.consentAttachment, uploadedAt: consentAttachUploadedAt }}
+                label="Content Form (Attachment)"
+                onClose={() => setViewingConsentAttach(false)}
+              />
+            )}
+            <div className={`relative rounded-xl border p-4 transition-all ${
+              form.consentAttachment ? 'border-[#4a7c59]/30 bg-white shadow-sm' : 'border-dashed border-gray-300 bg-gray-50'
+            }`}>
+              {/* Uploaded state */}
+              {form.consentAttachment ? (
+                <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2.5">
+                  <FileText size={15} className="shrink-0 text-gray-400" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-gray-800">{form.consentAttachment.name}</p>
+                    <div className="mt-0.5 flex items-center gap-1">
+                      <Clock size={11} className="shrink-0 text-gray-400" />
+                      <span className="text-[11px] text-gray-500">{formatUploadTime(consentAttachUploadedAt)}</span>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button type="button"
+                      onClick={() => setViewingConsentAttach(true)}
+                      className="flex items-center gap-1.5 rounded-lg border border-[#4a7c59]/40 bg-[#4a7c59]/5 px-3 py-1.5 text-xs font-semibold text-[#4a7c59] hover:bg-[#4a7c59]/10 transition-colors">
+                      <Eye size={12} /> View
+                    </button>
+                    <button type="button"
+                      onClick={() => { setField('consentAttachment')(null); setConsentAttachUploadedAt(null); }}
+                      className="flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-500 hover:bg-red-100 transition-colors">
+                      <X size={13} />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                /* Empty state */
+                <div className="flex flex-col items-center justify-center gap-3 py-8 cursor-pointer"
+                  onClick={() => consentAttachRef.current?.click()}>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-200">
+                    <Upload size={20} className="text-gray-500" />
+                  </div>
+                  <p className="text-xs text-gray-500">content form</p>
+                  <button type="button" className="rounded-lg border border-gray-300 bg-white px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Browse Files
+                  </button>
+                </div>
+              )}
+              <input ref={consentAttachRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden"
+                onChange={e => { if (e.target.files[0]) { setField('consentAttachment')(e.target.files[0]); setConsentAttachUploadedAt(new Date()); } e.target.value = ''; }} />
             </div>
-            <input ref={consentAttachRef} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden"
-              onChange={e => { if (e.target.files[0]) setField('consentAttachment')(e.target.files[0]); e.target.value = ''; }} />
           </div>
         </div>
       </div>
@@ -1279,34 +1316,26 @@ function DocUploadCard({ doc, entry, onUpload, onRemove, uploadProgress, showCam
           </div>
         )}
 
-        {/* Uploaded state */}
+        {/* Uploaded state - compact single row */}
         {isUploaded && !isUploading && entry && (
-          <div className="flex flex-col gap-2.5">
-            {/* File name row */}
-            <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-              <Image size={13} className="shrink-0 text-gray-400" />
-              <span className="flex-1 truncate text-xs font-medium text-gray-700">{entry.file.name}</span>
+          <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50/50 px-3 py-2.5">
+            <FileText size={15} className="shrink-0 text-gray-400" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-gray-800">{entry.file.name}</p>
+              <div className="mt-0.5 flex items-center gap-1">
+                <Clock size={11} className="shrink-0 text-gray-400" />
+                <span className="text-[11px] text-gray-500">{formatUploadTime(entry.uploadedAt)}</span>
+              </div>
             </div>
-            {/* Date-time row */}
-            <div className="flex items-center gap-1.5 px-1">
-              <Clock size={11} className="shrink-0 text-gray-400" />
-              <span className="text-[11px] text-gray-500">Uploaded {formatUploadTime(entry.uploadedAt)}</span>
-            </div>
-            {/* Action buttons */}
-            <div className="flex gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 onClick={() => setViewing(true)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#4a7c59]/40 bg-[#4a7c59]/5 px-3 py-2 text-xs font-semibold text-[#4a7c59] hover:bg-[#4a7c59]/10 transition-colors">
+                className="flex items-center gap-1.5 rounded-lg border border-[#4a7c59]/40 bg-[#4a7c59]/5 px-3 py-1.5 text-xs font-semibold text-[#4a7c59] hover:bg-[#4a7c59]/10 transition-colors">
                 <Eye size={12} /> View
               </button>
               <button
-                onClick={() => fileRef.current?.click()}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
-                <Upload size={12} /> Re-Upload
-              </button>
-              <button
                 onClick={() => onRemove && onRemove()}
-                className="flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-xs text-red-500 hover:bg-red-100 transition-colors">
+                className="flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs text-red-500 hover:bg-red-100 transition-colors">
                 <X size={13} />
               </button>
             </div>
@@ -1352,9 +1381,9 @@ function Step5({ uploads, setUploads, form, setField }) {
 
   const MARRIAGE_STATUSES = [
     { value: 'married',   label: 'Married' },
-    { value: 'single',    label: 'Single/Unmarried' },
+    { value: 'single',    label: 'Single / Unmarried' },
     { value: 'divorced',  label: 'Divorced' },
-    { value: 'widow',     label: 'Widow/Widower' },
+    { value: 'widow',     label: 'Widow / Widower' },
     { value: 'separated', label: 'Separated' },
   ];
 
@@ -1393,25 +1422,24 @@ function Step5({ uploads, setUploads, form, setField }) {
     <div className="flex flex-col gap-5">
       {/* Marriage Status */}
       <div className="rounded-2xl border border-gray-200 bg-white px-4 py-5 shadow-sm sm:px-6">
-        <h2 className="mb-4 text-base font-semibold text-gray-800">Marriage Status <span className="text-red-500">*</span></h2>
-        <div className="flex flex-wrap gap-3">
-          {MARRIAGE_STATUSES.map(opt => (
-            <label key={opt.value}
-              className={`flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-all
-                ${marriageStatus === opt.value
-                  ? 'border-[#22C55E] bg-[#22C55E]/5 text-[#4a7c59]'
-                  : 'border-gray-200 bg-white text-gray-700 hover:border-[#4a7c59]/40'}`}>
-              <input type="radio" name="marriageStatus" value={opt.value} checked={marriageStatus === opt.value}
-                onChange={() => setField('marriageStatus')(opt.value)} className="sr-only" />
-              <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors
-                ${marriageStatus === opt.value ? 'border-[#22C55E]' : 'border-gray-300'}`}>
-                {marriageStatus === opt.value && (
-                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-                )}
-              </span>
-              {opt.label}
-            </label>
-          ))}
+
+
+        <h2 className="mb-1 text-base font-semibold text-gray-800">Marriage Status <span className="text-red-500">*</span></h2>
+          <p className="mb-4 text-sm text-gray-500">Masks DO on verification results.</p>
+        
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          {MARRIAGE_STATUSES.map(opt => {
+            const selected = marriageStatus === opt.value;
+            return (
+              <button key={opt.value} type="button" onClick={() => setField('marriageStatus')(opt.value)}
+                className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-all ${selected ? 'border-[#22C55E] bg-[#22C55E]/5 shadow-sm' : 'border-gray-200 bg-white hover:border-[#22C55E]/40'}`}>
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-[#22C55E]' : 'border-gray-300'}`}>
+                  {selected && <span className="h-2 w-2 rounded-full bg-[#22C55E]" />}
+                </span>
+                <p className="text-sm font-semibold text-gray-800">{opt.label}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -1445,7 +1473,7 @@ function Step5({ uploads, setUploads, form, setField }) {
         <label className="flex cursor-pointer items-start gap-3" onClick={() => setField('acknowledgeDocDiscrepancy')(!form.acknowledgeDocDiscrepancy)}>
           <div
             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors
-              ${form.acknowledgeDocDiscrepancy ? 'border-[#22C55E] bg-[#22C55E]' : 'border-gray-300 bg-white'}`}>
+              ${form.acknowledgeDocDiscrepancy ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'}`}>
             {form.acknowledgeDocDiscrepancy && <Check size={12} className="text-white" strokeWidth={3} />}
           </div>
           <span className={`text-sm transition-colors ${form.acknowledgeDocDiscrepancy ? 'font-sm text-gray-900' : 'text-gray-700'}`}>
@@ -1525,12 +1553,13 @@ const REQUIRED_DOC_LABELS = {
 
 function ReviewSection({ section, expanded, onToggle, goToStep }) {
   const statusConfig = {
-    complete: { label: 'Complete', bg: 'bg-green-100', text: 'text-green-700' },
-    verified: { label: 'Verified', bg: 'bg-blue-100',  text: 'text-blue-700'  },
-    mismatch: { label: 'Mismatch', bg: 'bg-amber-100', text: 'text-amber-700' },
-    pending:  { label: 'Pending',  bg: 'bg-gray-100',  text: 'text-gray-600'  },
+    complete: { label: 'Complete', bg: 'bg-green-100', text: 'text-green-700', icon: <Check size={11} strokeWidth={3} /> },
+    verified: { label: 'Verified', bg: 'bg-blue-100',  text: 'text-blue-700',  icon: <Check size={11} strokeWidth={3} /> },
+    mismatch: { label: 'Mismatch', bg: 'bg-amber-100', text: 'text-amber-700', icon: null },
+    pending:  { label: 'Pending',  bg: 'bg-gray-100',  text: 'text-gray-600',  icon: null },
   };
   const cfg = statusConfig[section.status] || statusConfig.pending;
+  const isFinished = section.status === 'complete';
   return (
     <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
       <button type="button" onClick={onToggle}
@@ -1541,8 +1570,8 @@ function ReviewSection({ section, expanded, onToggle, goToStep }) {
           <p className="text-xs text-gray-500 mt-0.5">{section.sub}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${cfg.bg} ${cfg.text}`}>
-            {cfg.label}
+          <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${cfg.bg} ${cfg.text}`}>
+            {cfg.icon}{cfg.label}
           </span>
           <ChevronDown size={15} className={`text-gray-400 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
         </div>
@@ -1551,10 +1580,12 @@ function ReviewSection({ section, expanded, onToggle, goToStep }) {
         <div className="border-t border-gray-100 px-4 py-4">
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-gray-500">This section has been filled. Review the details before submitting.</p>
-            <button onClick={() => goToStep(section.goStep)}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#4a7c59]/30 bg-[#4a7c59]/5 px-3 py-1.5 text-xs font-semibold text-[#4a7c59] hover:bg-[#4a7c59]/10 transition-colors">
-              <Edit2 size={11} /> Edit Section
-            </button>
+            {!isFinished && (
+              <button onClick={() => goToStep(section.goStep)}
+                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#4a7c59]/30 bg-[#4a7c59]/5 px-3 py-1.5 text-xs font-semibold text-[#4a7c59] hover:bg-[#4a7c59]/10 transition-colors">
+                <Edit2 size={11} /> Edit Section
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -1590,7 +1621,7 @@ function Step6({ form, uploads, goToStep }) {
         <label className="flex cursor-pointer items-start gap-3" onClick={() => setAcknowledged(v => !v)}>
           <div
             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors
-              ${acknowledged ? 'border-[#4a7c59] bg-[#4a7c59]' : 'border-gray-300 bg-white'}`}>
+              ${acknowledged ? 'border-[#16A34A] bg-[#16A34A]' : 'border-gray-300 bg-white'}`}>
             {acknowledged && <Check size={12} className="text-white" strokeWidth={3} />}
           </div>
           <span className={`text-sm transition-colors ${acknowledged ? 'font-sm text-gray-900' : 'text-gray-700'}`}>
@@ -1924,7 +1955,7 @@ function Step7({ form, submittedAt, appId }) {
             <Eye size={14} /> View Summary
           </button>
           <button
-            onClick={() => navigate('/loans/applications')}
+            onClick={() => navigate('/loans/loan-application-dashboard')}
             className="flex items-center gap-2 rounded-xl bg-[#16A34A] px-5 py-3 text-sm font-semibold text-white shadow hover:bg-[#10883c] transition-colors">
             <LayoutDashboard size={14} /> Return to Dashboard
           </button>
@@ -1999,7 +2030,13 @@ function Step7({ form, submittedAt, appId }) {
 
 export default function NewLoanApplication() {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(() => {
+    const saved = sessionStorage.getItem('a2c_new_loan_step');
+    return saved ? parseInt(saved, 10) : 1;
+  });
+  useEffect(() => {
+    sessionStorage.setItem('a2c_new_loan_step', String(currentStep));
+  }, [currentStep]);
   const [errors, setErrors] = useState({});
   const [step5Uploads, setStep5Uploads] = useState({});
   const [submittedAt, setSubmittedAt] = useState(null);
@@ -2073,7 +2110,7 @@ export default function NewLoanApplication() {
 
   function goBack() {
     setErrors({});
-    if (currentStep === 1) { navigate('/loans/new-loan-application-creation'); return; }
+    if (currentStep === 1) { sessionStorage.removeItem('a2c_new_loan_step'); navigate('/loans/loan-application-dashboard'); return; }
     setCurrentStep(prev => prev - 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2111,6 +2148,7 @@ export default function NewLoanApplication() {
         formData: serializable,
       }, ...existing]));
     } catch { /* ignore */ }
+    sessionStorage.removeItem('a2c_new_loan_step');
     setCurrentStep(STEPS.length + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2147,7 +2185,7 @@ export default function NewLoanApplication() {
         </div>
         {!isLastStep && (
           <div className="flex items-center gap-2 self-end sm:self-auto">
-            <button onClick={() => navigate('/loans/new-loan-application-creation')} className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
+            <button onClick={() => { sessionStorage.removeItem('a2c_new_loan_step'); navigate('/loans/loan-application-dashboard'); }} className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
             <button className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Save Draft</button>
           </div>
         )}
